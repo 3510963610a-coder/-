@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一颗豆子的生意经 | 拼豆十亿江湖里的Z世代心事</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Serif+SC:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg: #EDEAE2;
+    --paper: #FAF8F3;
+    --ink: #1C1A17;
+    --ink-soft: #5B564C;
+    --rule: #D8D3C6;
+    --bead-red: #E0492F;
+    --bead-teal: #14796A;
+    --bead-yellow: #EFA90B;
+    --bead-blue: #2B4570;
+    --bead-pink: #D6678C;
+    --bead-green: #5C8A3A;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Noto Sans SC', sans-serif;
+    font-weight:400;
+    line-height:1.9;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--bead-yellow); color:var(--ink); }
+
+  .wrap{ max-width:920px; margin:0 auto; padding:0 28px; }
+  .mono{ font-family:'Space Mono', monospace; }
+
+  /* ---------- HERO ---------- */
+  .hero{ position:relative; overflow:hidden; background:var(--ink); color:var(--paper); }
+  #beadgrid{
+    position:absolute; inset:0;
+    display:grid; grid-template-columns:repeat(28, 1fr);
+    gap:3px; padding:3px;
+    opacity:0.9;
+  }
+  #beadgrid .bead{
+    border-radius:50%;
+    opacity:0;
+    transform:scale(0.2);
+    animation:popIn 0.5s ease forwards;
+  }
+  @keyframes popIn{ to{ opacity:0.85; transform:scale(1);} }
+  .hero-overlay{
+    position:relative; z-index:2;
+    background:linear-gradient(180deg, rgba(20,18,15,0.55) 0%, rgba(20,18,15,0.78) 55%, rgba(20,18,15,0.96) 100%);
+    padding:120px 0 90px;
+  }
+  .eyebrow{
+    font-family:'Space Mono', monospace; letter-spacing:0.16em; text-transform:uppercase;
+    font-size:13px; color:var(--bead-yellow); margin-bottom:22px; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{ content:""; width:26px; height:2px; background:var(--bead-yellow); display:inline-block; }
+  h1.headline{
+    font-family:'Noto Serif SC', serif; font-weight:700;
+    font-size:clamp(34px, 6vw, 58px);
+    line-height:1.32; margin:0 0 22px; letter-spacing:0.01em;
+  }
+  h1.headline .accent{ color:var(--bead-yellow); }
+  .dek{
+    font-size:18px; color:#E9E5DA; max-width:640px; font-weight:300; margin-bottom:46px;
+  }
+  .byline{
+    font-family:'Space Mono', monospace; font-size:13px; color:#B9B3A4;
+    display:flex; gap:18px; flex-wrap:wrap; border-top:1px solid rgba(255,255,255,0.18); padding-top:18px;
+  }
+
+  .ticker{
+    display:grid; grid-template-columns:repeat(4, 1fr); gap:1px;
+    background:rgba(255,255,255,0.14); margin-top:54px; border-radius:4px; overflow:hidden;
+  }
+  .tick{ background:rgba(20,18,15,0.65); padding:20px 16px; }
+  .tick .num{ font-family:'Space Mono', monospace; font-size:clamp(20px,3.4vw,30px); font-weight:700; color:var(--bead-yellow); }
+  .tick .lab{ font-size:12.5px; color:#C9C3B5; margin-top:6px; }
+
+  /* ---------- SECTIONS ---------- */
+  section{ padding:74px 0; border-bottom:1px solid var(--rule); }
+  section:last-of-type{ border-bottom:none; }
+  .kicker{
+    font-family:'Space Mono', monospace; font-size:13px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--bead-red); margin-bottom:14px; display:flex; align-items:center; gap:10px;
+  }
+  .kicker .n{
+    width:30px; height:30px; border-radius:50%; background:var(--bead-red); color:#fff;
+    display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:700;
+  }
+  h2{
+    font-family:'Noto Serif SC', serif; font-weight:700; font-size:clamp(26px,3.6vw,36px);
+    line-height:1.4; margin:0 0 28px; color:var(--ink);
+  }
+  h3{ font-family:'Noto Serif SC', serif; font-size:21px; font-weight:600; margin:36px 0 14px; }
+  p{ font-size:16.5px; color:#322F29; margin:0 0 20px; }
+  p.lead{ font-size:19px; color:var(--ink); font-weight:500; }
+  .cite{ font-size:13px; color:var(--ink-soft); font-family:'Space Mono',monospace; }
+
+  .pullquote{
+    border-left:4px solid var(--bead-teal); padding:6px 0 6px 24px; margin:34px 0;
+    font-family:'Noto Serif SC', serif; font-size:21px; font-weight:600; color:var(--bead-blue);
+  }
+  .pullquote span{ display:block; font-family:'Space Mono', monospace; font-size:12.5px; color:var(--ink-soft); font-weight:400; margin-top:8px; }
+
+  /* card grid */
+  .stat-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:30px 0; }
+  .stat-card{ background:var(--paper); border:1px solid var(--rule); border-radius:6px; padding:22px 18px; }
+  .stat-card .big{ font-family:'Space Mono', monospace; font-weight:700; font-size:27px; color:var(--bead-red); }
+  .stat-card .lab{ font-size:13px; color:var(--ink-soft); margin-top:6px; }
+
+  .chart-box{
+    background:var(--paper); border:1px solid var(--rule); border-radius:8px;
+    padding:26px 24px 16px; margin:30px 0 8px;
+  }
+  .chart-box h4{ margin:0 0 4px; font-size:16px; font-family:'Noto Sans SC'; font-weight:700; }
+  .chart-box .sub{ font-size:13px; color:var(--ink-soft); margin-bottom:18px; }
+  canvas{ max-width:100%; }
+  .src-note{ font-size:12.5px; color:var(--ink-soft); font-family:'Space Mono',monospace; margin-top:10px; }
+
+  /* mechanism diagram */
+  .flowdiagram{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:34px 0; }
+  .flowstep{
+    background:var(--paper); border:1px solid var(--rule); border-radius:8px; padding:18px 16px;
+    flex:1; min-width:150px; text-align:center;
+  }
+  .flowstep .ic{ font-size:26px; margin-bottom:8px; }
+  .flowstep .t{ font-weight:700; font-size:15px; margin-bottom:4px; }
+  .flowstep .d{ font-size:12.5px; color:var(--ink-soft); line-height:1.6; }
+  .arrow{ font-size:22px; color:var(--bead-red); flex:0 0 auto; }
+
+  /* concerns list */
+  .concern{
+    display:flex; gap:16px; padding:20px 0; border-top:1px solid var(--rule);
+  }
+  .concern:last-child{ border-bottom:1px solid var(--rule); }
+  .concern .mark{ flex:0 0 auto; width:34px; height:34px; border-radius:50%; background:var(--bead-yellow);
+    color:var(--ink); display:flex; align-items:center; justify-content:center; font-weight:700; font-family:'Space Mono',monospace; }
+  .concern .body h5{ margin:0 0 6px; font-size:16px; }
+  .concern .body p{ margin:0; font-size:15px; }
+
+  /* methodology */
+  .methodbox{ background:var(--ink); color:#E9E5DA; border-radius:8px; padding:30px 28px; }
+  .methodbox h3{ color:var(--bead-yellow); margin-top:0; }
+  .methodbox p{ color:#CFC9BB; font-size:14.5px; }
+  .methodbox ul{ padding-left:20px; color:#CFC9BB; font-size:14px; }
+  .methodbox li{ margin-bottom:8px; }
+
+  footer{ padding:50px 0 80px; text-align:center; }
+  footer .sig{ font-family:'Space Mono', monospace; font-size:13px; color:var(--ink-soft); }
+  footer .end-mark{ font-size:22px; color:var(--bead-red); margin-bottom:14px; }
+
+  @media (max-width:680px){
+    .ticker{ grid-template-columns:repeat(2,1fr); }
+    .stat-grid{ grid-template-columns:1fr; }
+    .flowdiagram{ flex-direction:column; }
+    .arrow{ transform:rotate(90deg); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    #beadgrid .bead{ animation:none !important; opacity:0.85 !important; transform:none !important; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div id="beadgrid"></div>
+  <div class="hero-overlay">
+    <div class="wrap">
+      <div class="eyebrow">数据新闻 · 青年消费观察</div>
+      <h1 class="headline">一颗豆子的生意经：<br>拼豆<span class="accent">十亿江湖</span>里的Z世代心事</h1>
+      <p class="dek">从抖音播放量破200亿次，到线下手作店"一桌难求"，我们用公开数据拆解这场年轻人的"指尖疗愈"热潮——它有多火、钱从哪来、年轻人到底图什么，以及狂欢之下藏着哪些隐忧。</p>
+      <div class="byline">
+        <span>数据新闻 · 2026年6月</span>
+        <span>数据来源：魔镜洞察 / 天眼查 / 抖音&middot;小红书&middot;淘宝公开榜单 / 公开媒体报道</span>
+      </div>
+
+      <div class="ticker">
+        <div class="tick"><div class="num" data-target="200" data-suffix="亿+">0</div><div class="lab">抖音"拼豆"话题播放量（截至2026年4月）</div></div>
+        <div class="tick"><div class="num" data-target="2.91" data-suffix="亿元">0</div><div class="lab">2025年主流电商平台拼豆销售额</div></div>
+        <div class="tick"><div class="num" data-target="33.8" data-suffix="万家">0</div><div class="lab">现存体验经济相关企业（含拼豆门店）</div></div>
+        <div class="tick"><div class="num" data-target="90" data-suffix="%">0</div><div class="lab">线下拼豆体验项目普遍毛利率</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- 引子 -->
+  <section>
+    <p class="lead">周末下午两点，济南世茂广场一家拼豆店里已经坐满了人——这是2026年春天，全国大大小小手作店共同的画面。镊子夹起一颗颗2.6毫米的塑料豆，按图纸嵌进钉板，再用熨斗一压，一只Hello Kitty、一幅缩小版《清明上河图》，就在几个小时的沉默专注里慢慢成形。</p>
+    <p>这不是一桩小生意。短短一年多时间，拼豆从抖音、小红书上的内容热点，演变成一条新增企业数以万计的产业链。它好不好玩是一回事，但它为什么这么火、火到什么程度、又是否能一直火下去——这些问题，数据给出的答案，比情绪更值得细看。</p>
+  </section>
+
+  <!-- PART 1 热度 -->
+  <section id="part1">
+    <div class="kicker"><span class="n">01</span>它到底有多火</div>
+    <h2>从80亿到200亿：三个月内翻了一倍多的播放量</h2>
+    <p>拼豆走红的第一现场不在门店，而在信息流里。2026年1月，"拼豆"相关话题在抖音的播放量已突破80亿次；到4月，这一数字被刷新到200亿次以上，平台上播放量过亿的相关话题超过10个。同一时间，小红书"拼豆"话题浏览量也逼近百亿次量级。</p>
+
+    <div class="chart-box">
+      <h4>抖音&middot;小红书"拼豆"相关话题热度变化</h4>
+      <div class="sub">话题播放/浏览量，按媒体公开报道时间点整理（注：两平台统计口径与关键词略有差异，仅作热度趋势参考）</div>
+      <canvas id="chartHeat" height="220"></canvas>
+      <div class="src-note">数据来源：长沙晚报（2026-01-27）、21世纪经济报道（2026-04-07）等公开报道</div>
+    </div>
+
+    <p>热度也体现在更"硬"的平台榜单里：在淘宝《2025年度十大商品》榜单中，"拼豆"位列第二，搜索量同比增长近500%；小红书《2025年度兴趣报告》把拼豆列入年度"十大出圈兴趣"，全年相关话题讨论量超过2315万条，超过10万人专门搜索过"拼豆是什么"。2026年春节，这股热度又叠加了消费场景——抖音平台数据显示，Z世代下单的团购订单里，拼豆类团购同比激增9018%，远超同期抖音团购整体65%的增速。</p>
+
+    <div class="pullquote">"拼豆一直都有，只是最近才开始流行。"
+      <span>—— 长沙手作店"橘小满"店主徐先生，受访谈及拼豆走红原因（长沙晚报，2026-01-27）</span>
+    </div>
+  </section>
+
+  <!-- PART 2 钱 -->
+  <section id="part2">
+    <div class="kicker"><span class="n">02</span>钱从哪来，到哪去</div>
+    <h2>2.91亿元，和一门毛利90%的"新口红经济"</h2>
+    <p>第三方机构魔镜洞察的数据显示，2025年全年，拼豆在主流电商平台的销售额合计2.91亿元，同比增长896%；多家机构预测，到2026年，这一市场规模有望逼近10亿元。</p>
+
+    <div class="chart-box">
+      <h4>拼豆电商销售额增长曲线（2024—2026预测）</h4>
+      <div class="sub">2024年数值按2025年896%同比增速反推估算，仅供参考；2026年为机构预测区间</div>
+      <canvas id="chartRevenue" height="220"></canvas>
+      <div class="src-note">数据来源：魔镜洞察，转引自新华网（2026-03-06）、36氪（2026-04-03）等多家媒体</div>
+    </div>
+
+    <p>线下同样在扩张。天眼查专业版数据显示，截至2026年4月，我国现存体验经济相关企业已超过33.8万家，仅2026年内新增注册就约1.6万家；其中以拼豆为代表的手作业态，过去一年新增相关企业超过7000家。从区域分布看，广东、山东、四川三省的体验经济相关企业数量位居前列，浙江、北京紧随其后。</p>
+
+    <div class="chart-box">
+      <h4>体验经济相关企业区域分布（部分）</h4>
+      <div class="sub">现存在业/存续状态企业数量，单位：万家</div>
+      <canvas id="chartRegion" height="200"></canvas>
+      <div class="src-note">数据来源：天眼查专业版，转引自新浪财经（2026-04-09）。浙江、北京数量紧随其后，原文未披露具体数字。</div>
+    </div>
+
+    <h3>一颗豆子的成本账</h3>
+    <p>支撑起这门生意的，是一套极致的低成本结构。线上材料端，普通品牌拼豆原料价格仅为1.3—1.5元/千颗，头部品牌也只需5.28元/千颗；线下门店则普遍采用按时段收费、不限量畅玩的模式，价格因城市和店铺而异，区间大致在30—120元之间——济南一家门店工作日29.9元、周末59.9元不限时，北京部分门店则是83元/2小时起步。无论哪种定价，行业公开报道普遍指出，拼豆体验项目的毛利率可以高达90%。</p>
+
+    <div class="stat-grid">
+      <div class="stat-card"><div class="big mono">1.3-5.28元</div><div class="lab">每千颗豆子的原料成本区间</div></div>
+      <div class="stat-card"><div class="big mono">30-120元</div><div class="lab">线下门店常见单次/不限时收费区间</div></div>
+      <div class="stat-card"><div class="big mono">90%</div><div class="lab">行业普遍报道的毛利率水平</div></div>
+    </div>
+  </section>
+
+  <!-- PART 3 心理 -->
+  <section id="part3">
+    <div class="kicker"><span class="n">03</span>年轻人到底图什么</div>
+    <h2>64.78%的人，享受的是"过程"而不是"成果"</h2>
+    <p>如果说销售额解释了拼豆为什么能成为一门生意，那么另一组数据则解释了它为什么能"拿捏"年轻人。中国青年报·中青校媒的一份调查显示，64.78%的受访者表示，自己享受的正是拼豆过程中的专注与放松——而不是完成后的成品本身。</p>
+
+    <div class="stat-grid" style="grid-template-columns:1fr;">
+      <div class="stat-card" style="display:flex;align-items:center;gap:24px;">
+        <div class="big mono" style="font-size:46px;">64.78%</div>
+        <div class="lab" style="font-size:14px;">受访者表示，享受的是拼豆"过程中的专注与放松"，而非作品本身 ——中国青年报·中青校媒调查</div>
+      </div>
+    </div>
+
+    <p>这背后是一条相对清晰的心理链条：操作门槛极低、规则明确、反馈即时的拼豆，很容易让人进入心理学上所说的"心流"状态；重复性的拾豆、嵌豆动作类似正念练习，帮助大脑从信息过载中短暂抽离；每一颗豆子落位都指向一个肉眼可见的结果，这种"确定性回报"恰好填补了现实生活中大量"努力却看不到即时反馈"的空白。</p>
+
+    <div class="flowdiagram">
+      <div class="flowstep"><div class="ic">🎯</div><div class="t">明确规则</div><div class="d">按图纸取色嵌豆，零经验门槛</div></div>
+      <div class="arrow">→</div>
+      <div class="flowstep"><div class="ic">🌀</div><div class="t">心流状态</div><div class="d">专注重复动作，焦虑感被悬置</div></div>
+      <div class="arrow">→</div>
+      <div class="flowstep"><div class="ic">✅</div><div class="t">确定性回报</div><div class="d">每颗豆子都导向可见成果</div></div>
+      <div class="arrow">→</div>
+      <div class="flowstep"><div class="ic">🤝</div><div class="t">社交货币</div><div class="d">成品分享，换取同好认同</div></div>
+    </div>
+
+    <p>这也解释了拼豆为何能跨越年龄与圈层：从五岁孩童到职场白领、再到带娃的全职妈妈，社交平台上既有人复刻偶像应援色，也有人挑战《清明上河图》式的"考研级"巨作。北京一家手作体验店负责人向媒体透露，今年以来周末单日客流较去年同期翻倍，拼豆体验套餐的销售额已占到门店整体营收的六成以上，到店顾客除年轻群体外，也有不少家长带孩子一同体验。</p>
+  </section>
+
+  <!-- PART 4 隐忧 -->
+  <section id="part4">
+    <div class="kicker"><span class="n">04</span>狂欢之下的隐忧</div>
+    <h2>当热潮遇上天花板：豆子之外的几个问题</h2>
+    <p>数据增长曲线之外，公开报道中也反复出现几类隐忧，它们共同指向一个问题：这场热潮，能持续多久？</p>
+
+    <div class="concern">
+      <div class="mark">1</div>
+      <div class="body"><h5>质量与版权问题并存</h5><p>部分劣质拼豆豆子用料不达标，加热时可能释放有害物质；与此同时，大量爱好者自制图纸在社交平台被免费分享，也时常被商家未经授权拿去商用，原创者权益保护机制尚不健全。</p></div>
+    </div>
+    <div class="concern">
+      <div class="mark">2</div>
+      <div class="body"><h5>身体层面的代价</h5><p>长时间低头、近距离用眼、重复性手部动作，分别对应颈椎劳损、视疲劳和腱鞘炎风险；劣质材料在高温熨烫环节也可能释放甲醛等有害气体，需要通风与防护。</p></div>
+    </div>
+    <div class="concern">
+      <div class="mark">3</div>
+      <div class="body"><h5>商业模式的天花板</h5><p>多篇行业分析指出，线下拼豆门店本质上是在出售"空间与时间"，而非内容或服务的差异化溢价，这意味着一旦同质化竞争加剧，门店很容易陷入"以价换量"的价格战，难以突破自助餐式定价的上限。</p></div>
+    </div>
+    <div class="concern">
+      <div class="mark">4</div>
+      <div class="body"><h5>从业者自己也不乐观</h5><p>多位从业者在接受采访时坦言，拼豆作为风口的生命周期可能只有1—3年；寒假、春节这类节假日流量过后，部分门店客流已出现明显回落。</p></div>
+    </div>
+  </section>
+
+  <!-- 尾声 -->
+  <section>
+    <div class="kicker"><span class="n">05</span>尾声</div>
+    <h2>热潮会退，但"豆子"会换一个名字回来</h2>
+    <p>拼豆的故事，其实并不新鲜。十字绣、石膏娃娃、戳戳绣、扭扭棒、手账……几乎每隔一两年，年轻人都会找到一种新的"手作载体"，用来安放被快节奏生活挤压的注意力与情绪。拼豆只是这条链条上最新、也是当下声量最大的一环。</p>
+    <p>从这个意义上说，比"拼豆能火多久"更值得追问的，或许是：在下一颗"豆子"出现之前，年轻人为什么一直需要一件可以亲手完成、即时见效、并能被看见的小事——这才是数据背后，真正持续增长的需求曲线。</p>
+  </section>
+
+  <!-- 方法论 -->
+  <section>
+    <div class="methodbox">
+      <h3>数据与方法说明</h3>
+      <p>本报道所涉数据均来自公开渠道，包括魔镜洞察、天眼查专业版、抖音&middot;小红书&middot;淘宝官方发布的年度报告及消费数据、中国青年报·中青校媒调查，以及新华网、21世纪经济报道、36氪、腾讯新闻、长沙晚报等媒体的公开报道，文中均已逐条标注信源与发布时间。</p>
+      <ul>
+        <li>部分图表中的历史数值（如2024年销售额）系根据已公布的同比增速反推估算，文中已明确标注，不作为官方统计数字使用。</li>
+        <li>抖音与小红书的话题热度统计口径、关键词存在差异（如"拼豆" / "我染上了拼豆"），不同平台、不同时间点的数字不完全可比，本报道仅用于呈现热度变化趋势，已在相应图表中说明。</li>
+        <li>本报道基于现有公开报道与平台数据整理而成，未包含原创问卷或深度访谈数据；如作进一步研究，建议补充对拼豆门店经营者、消费者的一手调研，以验证和细化本文呈现的趋势。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <div class="end-mark">●●●</div>
+    <div class="sig">数据新闻 · 一颗豆子的生意经 — 制作于 2026年6月</div>
+  </footer>
+
+</div>
+
+<script>
+// ---------- 1. hero 像素豆网格生成 ----------
+(function(){
+  const grid = document.getElementById('beadgrid');
+  const colors = ['var(--bead-red)','var(--bead-teal)','var(--bead-yellow)','var(--bead-blue)','var(--bead-pink)','var(--bead-green)'];
+  const cols = 28, rows = 12;
+  const total = cols * rows;
+  for(let i=0;i<total;i++){
+    const d = document.createElement('div');
+    d.className = 'bead';
+    const c = colors[Math.floor(Math.random()*colors.length)];
+    d.style.background = c;
+    const col = i % cols;
+    const row = Math.floor(i/cols);
+    const delay = (col*0.025 + row*0.06) + (Math.random()*0.15);
+    d.style.animationDelay = delay.toFixed(2)+'s';
+    grid.appendChild(d);
+  }
+})();
+
+// ---------- 2. 数字滚动 ----------
+(function(){
+  const ticks = document.querySelectorAll('.tick .num');
+  const animate = (el)=>{
+    const target = parseFloat(el.dataset.target);
+    const suffix = el.dataset.suffix || '';
+    const isFloat = target % 1 !== 0;
+    let cur = 0;
+    const dur = 1200, start = performance.now();
+    function step(t){
+      const p = Math.min(1, (t-start)/dur);
+      const eased = 1 - Math.pow(1-p, 3);
+      cur = target * eased;
+      el.textContent = (isFloat ? cur.toFixed(2) : Math.round(cur)) + suffix;
+      if(p<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  };
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ animate(e.target); io.unobserve(e.target);} });
+  }, {threshold:0.4});
+  ticks.forEach(t=>io.observe(t));
+})();
+
+// ---------- 3. Charts ----------
+const palette = {
+  red:'#E0492F', teal:'#14796A', yellow:'#EFA90B', blue:'#2B4570', pink:'#D6678C', green:'#5C8A3A', grid:'#D8D3C6', ink:'#1C1A17'
+};
+Chart.defaults.font.family = "'Space Mono', monospace";
+Chart.defaults.color = '#5B564C';
+
+function renderChartsOnView(id, fn){
+  const el = document.getElementById(id);
+  if(!el) return;
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ fn(); io.unobserve(e.target); } });
+  }, {threshold:0.2});
+  io.observe(el);
+}
+
+renderChartsOnView('chartHeat', ()=>{
+  new Chart(document.getElementById('chartHeat'), {
+    type:'line',
+    data:{
+      labels:['2026年1月','2026年4月'],
+      datasets:[
+        { label:'抖音"拼豆"话题播放量（亿次）', data:[80,200], borderColor:palette.red, backgroundColor:palette.red, tension:0.3, borderWidth:3, pointRadius:5 },
+        { label:'小红书"拼豆"话题浏览量（亿次，约）', data:[36,98], borderColor:palette.teal, backgroundColor:palette.teal, tension:0.3, borderWidth:3, pointRadius:5, borderDash:[6,4] }
+      ]
+    },
+    options:{
+      responsive:true,
+      plugins:{ legend:{ position:'bottom', labels:{ font:{size:11}, boxWidth:14 } } },
+      scales:{ y:{ beginAtZero:true, grid:{color:palette.grid}, title:{display:true,text:'亿次'} }, x:{ grid:{display:false} } }
+    }
+  });
+});
+
+renderChartsOnView('chartRevenue', ()=>{
+  new Chart(document.getElementById('chartRevenue'), {
+    type:'bar',
+    data:{
+      labels:['2024年（推算）','2025年（实际）','2026年（预测）'],
+      datasets:[{ label:'电商平台拼豆销售额（亿元）', data:[0.29, 2.91, 10], backgroundColor:[palette.yellow, palette.red, palette.blue], borderRadius:4 }]
+    },
+    options:{
+      responsive:true,
+      plugins:{ legend:{display:false} },
+      scales:{ y:{ beginAtZero:true, grid:{color:palette.grid}, title:{display:true,text:'亿元'} }, x:{ grid:{display:false} } }
+    }
+  });
+});
+
+renderChartsOnView('chartRegion', ()=>{
+  new Chart(document.getElementById('chartRegion'), {
+    type:'bar',
+    data:{
+      labels:['广东省','山东省','四川省'],
+      datasets:[{ label:'体验经济相关企业数量（万家）', data:[3.1, 2.3, 2.2], backgroundColor:[palette.teal, palette.green, palette.pink], borderRadius:4 }]
+    },
+    options:{
+      indexAxis:'y',
+      responsive:true,
+      plugins:{ legend:{display:false} },
+      scales:{ x:{ beginAtZero:true, grid:{color:palette.grid}, title:{display:true,text:'万家'} }, y:{ grid:{display:false} } }
+    }
+  });
+});
+</script>
+
+</body>
+</html>
